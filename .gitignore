@@ -28,6 +28,7 @@ kotlinc-jvm-*.jar
 *.keystore
 *.jks
 *.env
+CLAUDE.md
 
 # Android NDK
 obj/
