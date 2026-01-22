@@ -1,0 +1,42 @@
+# Gradle files
+.gradle/
+build/
+*.apk
+*.ap_
+*.aab
+
+# Android Studio
+.idea/
+*.iml
+*.iws
+*.ipr
+local.properties
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Kotlin
+*.kt.bak
+kotlinc-jvm-*.jar
+
+# Build output
+/gen/
+/bin/
+
+# Signing files
+*.keystore
+*.jks
+*.env
+
+# Android NDK
+obj/
+libs/
+
+# Misc
+*.log
+*.swp
+*~
+.classpath
+.project
+.settings/
