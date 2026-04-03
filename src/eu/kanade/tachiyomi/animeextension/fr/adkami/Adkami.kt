@@ -321,12 +321,13 @@ class Adkami : ParsedAnimeHttpSource(), ConfigurableAnimeSource {
 
         Log.d(TAG, "episodeListParse: Found ${episodes.size} episodes")
 
-        // Sort by season (asc), then by episode number (asc)
+        // Sort by season (desc), then by episode number (desc)
+        // so that the latest episode is first in the list
         val finalEpisodes = episodes.sortedWith(
-            compareBy<SEpisode> { ep ->
+            compareByDescending<SEpisode> { ep ->
                 // Extract season from name "S1 - ..."
                 Regex("""S(\d+)""").find(ep.name)?.groupValues?.get(1)?.toIntOrNull() ?: 0
-            }.thenBy { it.episode_number },
+            }.thenByDescending { it.episode_number },
         )
 
         Log.d(TAG, "episodeListParse: Final count - ${finalEpisodes.size} episodes")
