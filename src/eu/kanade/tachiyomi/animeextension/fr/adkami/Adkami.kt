@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.animeextension.fr.adkami
 import android.app.Application
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.preference.CheckBoxPreference
 import androidx.preference.ListPreference
 import androidx.preference.PreferenceScreen
 import eu.kanade.tachiyomi.animesource.ConfigurableAnimeSource
@@ -61,6 +62,9 @@ class Adkami : ParsedAnimeHttpSource(), ConfigurableAnimeSource {
             "cover",
         )
 
+        private const val PREF_SHOW_BANNER_DESC = "show_banner_in_description"
+        private const val DEFAULT_SHOW_BANNER_DESC = false
+
         private const val PREF_PREFERRED_PLAYER = "preferred_player"
         private const val DEFAULT_PREFERRED_PLAYER = "vidmoly"
 
@@ -94,6 +98,13 @@ class Adkami : ParsedAnimeHttpSource(), ConfigurableAnimeSource {
             entryValues = THUMBNAIL_VALUES
             setDefaultValue(DEFAULT_THUMBNAIL_TYPE)
             summary = "Choisissez le type d'image à afficher pour les miniatures.\n\nActuel: %s"
+        }.also { screen.addPreference(it) }
+
+        CheckBoxPreference(screen.context).apply {
+            key = PREF_SHOW_BANNER_DESC
+            title = "Afficher le banner dans la description"
+            summary = "Ajoute l'image banner en bas de la description de l'anime."
+            setDefaultValue(DEFAULT_SHOW_BANNER_DESC)
         }.also { screen.addPreference(it) }
 
         ListPreference(screen.context).apply {
@@ -246,8 +257,6 @@ class Adkami : ParsedAnimeHttpSource(), ConfigurableAnimeSource {
 
         title = document.selectFirst("h1")?.text()?.trim() ?: ""
 
-        description = document.select("p").firstOrNull { it.text().length > 50 }?.text()
-
         genre = document.select("a[href*='genres[]=']").joinToString { it.text() }
 
         // Extract ID from current URL for images
@@ -258,6 +267,16 @@ class Adkami : ParsedAnimeHttpSource(), ConfigurableAnimeSource {
             urlParts[hentaiIndex + 1]
         } else {
             null
+        }
+
+        // Build description with optional banner
+        val descText = document.select("p").firstOrNull { it.text().length > 50 }?.text() ?: ""
+        val showBanner = preferences.getBoolean(PREF_SHOW_BANNER_DESC, DEFAULT_SHOW_BANNER_DESC)
+        description = if (showBanner && id != null) {
+            val bannerUrl = "$IMAGE_CDN/$id.jpg"
+            "$descText\n\n![Banner]($bannerUrl)"
+        } else {
+            descText
         }
 
         // Build thumbnail URL based on user preference
